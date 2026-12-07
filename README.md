@@ -356,6 +356,7 @@ gantt
 Este ecosistema ha sido desarrollado con pasión e ingeniería de alto impacto por el **Equipo AQUORA**:
 * **Nicolas Archila** - Lead Software Architecture & Fullstack Dev - Security.
 * **Susan Pulido** - Product Manager, UX/UI Design & IoT Idea Manager.
+* **Ernesto Celis** - Software Developer, Backend & Telecom. 
 * **Antigravity** - Agentic AI Coding Assistant deployment and pipelines (Google DeepMind Team).
 
 ### ⚠️ Restricciones de Uso y Licencia Comercial Estricta:
