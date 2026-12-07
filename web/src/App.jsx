@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import TerritorialMap from "./components/TerritorialMap";
-import FilterViewer3D from "./components/FilterViewer3D";
+import FilterExplorer from "./components/FilterExplorer";
 import TelemetryCharts from "./components/TelemetryCharts";
 import LandingPage from "./components/LandingPage";
 import OpenSourceDocs from "./components/OpenSourceDocs";
@@ -802,7 +802,7 @@ export default function App() {
                         >
                           Volver al Centro Analítico
                         </button>
-                        <FilterViewer3D />
+                        <FilterExplorer />
                       </div>
                     )}
 
