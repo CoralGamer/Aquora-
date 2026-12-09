@@ -1,8 +1,11 @@
 import React, { useState } from "react";
-import FilterViewer3D from "./FilterViewer3D";
+import FilterExplorer from "./FilterExplorer";
+import "./LandingPage.css";
 
 export default function LandingPage({ onNavigate }) {
   const [activeSlide, setActiveSlide] = useState(0);
+
+  const [viewerOpen, setViewerOpen] = useState(false);
 
   const slides = [
     {
@@ -89,10 +92,9 @@ export default function LandingPage({ onNavigate }) {
       {/* ═══════════════════════════════════════════
           HERO SECTION — Full Viewport, Asymmetric Grid
           ═══════════════════════════════════════════ */}
-      <section style={{
+      <section className="landing-hero" style={{
         minHeight: '100vh',
         display: 'grid',
-        gridTemplateColumns: '1.1fr 0.9fr',
         position: 'relative',
         overflow: 'hidden',
         background: 'hsl(var(--bg-base))',
@@ -101,6 +103,7 @@ export default function LandingPage({ onNavigate }) {
 
         {/* Watermark Number — massive background element */}
         <span
+          aria-hidden="true"
           className="watermark-number"
           style={{
             right: '8%',
@@ -131,7 +134,7 @@ export default function LandingPage({ onNavigate }) {
           {/* Main Title */}
           <h1 style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '3.5rem',
+            fontSize: 'clamp(2rem, 5vw, 3.5rem)',
             lineHeight: 1.1,
             fontWeight: 700,
             color: 'hsl(var(--text-primary))',
@@ -142,7 +145,7 @@ export default function LandingPage({ onNavigate }) {
           </h1>
 
           {/* Slide Detail Panel — with decorative ocean-blue left border */}
-          <div style={{
+          <div id="landing-topic" aria-live="polite" aria-atomic="true" style={{
             borderLeft: '3px solid hsl(var(--ocean))',
             paddingLeft: 'var(--space-md)',
             marginBottom: 'var(--space-lg)',
@@ -160,7 +163,7 @@ export default function LandingPage({ onNavigate }) {
             }}>
               {slides[activeSlide].num} — {slides[activeSlide].label}
             </span>
-            <h3 style={{
+            <h2 style={{
               fontFamily: 'var(--font-display)',
               fontSize: '1.35rem',
               color: 'hsl(var(--sky))',
@@ -168,7 +171,7 @@ export default function LandingPage({ onNavigate }) {
               marginBottom: '0.5rem',
             }}>
               {slides[activeSlide].title}
-            </h3>
+            </h2>
             <p style={{
               fontFamily: 'var(--font-ui)',
               color: 'hsl(var(--text-secondary))',
@@ -192,7 +195,7 @@ export default function LandingPage({ onNavigate }) {
         </div>
 
         {/* ── Right Column: Background Image with Gradient Mask ── */}
-        <div style={{
+        <div className="landing-hero-image" style={{
           position: 'relative',
           overflow: 'hidden',
         }}>
@@ -201,8 +204,9 @@ export default function LandingPage({ onNavigate }) {
             key={activeSlide}
             src={slides[activeSlide].img}
             onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = slides[activeSlide].fallback;
+              if (e.currentTarget.src !== slides[activeSlide].fallback) {
+                e.currentTarget.src = slides[activeSlide].fallback;
+              }
             }}
             style={{
               position: 'absolute',
@@ -212,7 +216,7 @@ export default function LandingPage({ onNavigate }) {
               objectFit: 'cover',
               transition: 'all 0.5s ease-in-out',
             }}
-            alt={slides[activeSlide].title}
+            alt=""
           />
           {/* Left-side gradient mask that blends into the bg */}
           <div style={{
@@ -229,82 +233,18 @@ export default function LandingPage({ onNavigate }) {
             zIndex: 2,
           }} />
 
-          {/* ── Slide Selector: Vertical Dots ── */}
-          <div style={{
-            position: 'absolute',
-            right: 'var(--space-lg)',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-end',
-            gap: '1.75rem',
-            zIndex: 4,
-          }}>
-            {slides.map((slide, idx) => {
-              const isActive = activeSlide === idx;
-              return (
-                <div
-                  key={idx}
-                  onClick={() => setActiveSlide(idx)}
-                  onMouseEnter={(e) => {
-                    if (!isActive) e.currentTarget.style.opacity = '1';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) e.currentTarget.style.opacity = '0.65';
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.875rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    opacity: isActive ? '1' : '0.65',
-                  }}
-                >
-                  {/* Slide number + label */}
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{
-                      fontFamily: 'var(--font-display)',
-                      fontSize: isActive ? '1.8rem' : '1.25rem',
-                      fontWeight: 800,
-                      color: isActive ? 'hsl(var(--sky))' : 'rgba(255, 255, 255, 0.7)',
-                      display: 'block',
-                      transition: 'all 0.3s ease',
-                      textShadow: '0 2px 10px rgba(0, 0, 0, 0.95), 0 4px 20px rgba(0, 0, 0, 0.8)',
-                    }}>
-                      {slide.num}
-                    </span>
-                    {isActive && (
-                      <span style={{
-                        fontFamily: 'var(--font-label)',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        color: '#ffffff',
-                        display: 'block',
-                        textShadow: '0 2px 8px rgba(0, 0, 0, 0.95), 0 4px 15px rgba(0, 0, 0, 0.8)',
-                      }}>
-                        {slide.label}
-                      </span>
-                    )}
-                  </div>
-                  {/* Dot */}
-                  <div style={{
-                    width: isActive ? '12px' : '8px',
-                    height: isActive ? '12px' : '8px',
-                    borderRadius: '50%',
-                    background: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.7)',
-                    border: isActive ? '2.5px solid hsl(var(--sky))' : '1.5px solid rgba(255, 255, 255, 0.7)',
-                    transition: 'all 0.3s ease',
-                    flexShrink: 0,
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.95), 0 4px 15px rgba(0, 0, 0, 0.8)',
-                  }} />
-                </div>
-              );
-            })}
-            {/* Connecting vertical line behind dots */}
+          <div className="landing-topics" role="group" aria-label="Temas del proyecto">
+            {slides.map((slide, idx) => (
+              <button
+                key={slide.num}
+                type="button"
+                aria-pressed={activeSlide === idx}
+                aria-controls="landing-topic"
+                onClick={() => setActiveSlide(idx)}
+              >
+                <span aria-hidden="true">{slide.num}</span> {slide.label}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -312,10 +252,8 @@ export default function LandingPage({ onNavigate }) {
       {/* ═══════════════════════════════════════════
           PROBLEM SECTION — Two Columns with Vertical Divider
           ═══════════════════════════════════════════ */}
-      <section style={{
+      <section className="landing-problem" style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1px 1fr',
-        gap: 0,
         padding: 'clamp(2rem, 5vw, 9rem) clamp(1.5rem, 4vw, 6rem)',
         background: 'hsl(var(--bg-base))',
         width: '100%',
@@ -323,7 +261,6 @@ export default function LandingPage({ onNavigate }) {
 
         {/* Left: Narrative */}
         <div style={{
-          paddingRight: 'var(--space-xl)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
@@ -376,7 +313,6 @@ export default function LandingPage({ onNavigate }) {
 
         {/* Right: Data Points */}
         <div style={{
-          paddingLeft: 'var(--space-xl)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
@@ -586,9 +522,10 @@ export default function LandingPage({ onNavigate }) {
               {/* Background Image */}
               <img 
                 src={card.img}
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = card.fallback;
+                  if (e.currentTarget.src !== card.fallback) e.currentTarget.src = card.fallback;
                 }}
                 style={{
                   position: 'absolute',
@@ -682,7 +619,7 @@ export default function LandingPage({ onNavigate }) {
         justifyContent: 'center',
         alignItems: 'center',
       }}>
-        <div className="card-static" style={{
+        <div className="card-static landing-download" style={{
           maxWidth: '960px',
           width: '100%',
           background: 'linear-gradient(135deg, hsla(var(--bg-surface) / 0.7) 0%, hsla(var(--bg-base) / 0.9) 100%)',
@@ -691,7 +628,6 @@ export default function LandingPage({ onNavigate }) {
           padding: 'clamp(2rem, 4vw, 4rem)',
           boxShadow: 'var(--shadow-float)',
           display: 'grid',
-          gridTemplateColumns: '1.2fr 0.8fr',
           gap: 'var(--space-xl)',
           alignItems: 'center',
           position: 'relative',
@@ -822,11 +758,17 @@ export default function LandingPage({ onNavigate }) {
             lineHeight: 1.65,
             marginTop: 'var(--space-sm)',
           }}>
-            Mueve el deslizador para ver la estructura interna por capas biológicas y el posicionamiento de los componentes de telemetría IoT. Cualquier visitante puede interactuar directamente con nuestro diseño abierto.
+            De arriba abajo, el modelo muestra el módulo ESP32, el bagazo de caña, la zeolita, la arena silícea y la salida del agua. Abre el visor si quieres explorar cómo encajan las piezas.
           </p>
         </div>
 
-        <FilterViewer3D />
+        <button type="button" className="btn btn-secondary" aria-expanded={viewerOpen}
+          aria-controls="landing-filter-viewer" onClick={() => setViewerOpen(!viewerOpen)}>
+          {viewerOpen ? 'Cerrar visor interactivo' : 'Abrir visor interactivo'}
+        </button>
+        <div id="landing-filter-viewer">
+          {viewerOpen && <FilterExplorer />}
+        </div>
       </section>
 
     </div>
