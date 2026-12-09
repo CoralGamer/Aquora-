@@ -11,8 +11,8 @@ import sqlite3
 def init_sqlite_db():
     conn = sqlite3.connect("aquora_alerts.db")
     c = conn.cursor()
-    # Drop and recreate to clean existing alerts and seed a fresh mock set for the demo
-    c.execute("DROP TABLE IF EXISTS manual_alerts")
+    # Create tables once and preserve records across backend restarts.
+    
     c.execute("""
         CREATE TABLE IF NOT EXISTS manual_alerts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,7 +26,10 @@ def init_sqlite_db():
         )
     """)
     
-    # Seed 4 high-fidelity mock manual alerts geolocalized near the community coordinates
+    def seed_if_empty(table_name, insert_sql, rows):
+        c.execute(f"SELECT 1 FROM {table_name} LIMIT 1")
+        if c.fetchone() is None:
+            c.executemany(insert_sql, rows)
     # Uribia center is (11.713, -72.266)
     # Manaure center is (11.775, -72.444)
     now = datetime.utcnow().isoformat()
@@ -37,7 +40,7 @@ def init_sqlite_db():
         ("DEV_ESP32_GUAF8392", "OK", 11.7130, -72.2660, "Filtro operando normalmente. Flujo transparente y sin turbidez.", 1, now),
     ]
     
-    c.executemany(
+    seed_if_empty("manual_alerts",
         """
         INSERT INTO manual_alerts (device_id, status, latitude, longitude, description, is_read, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -45,8 +48,8 @@ def init_sqlite_db():
         mock_alerts
     )
 
-    # Recrear y seedear solicitudes de filtros familiares
-    c.execute("DROP TABLE IF EXISTS filter_requests")
+    # Seed sample filter requests only when the table is empty.
+    
     c.execute("""
         CREATE TABLE IF NOT EXISTS filter_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,7 +65,7 @@ def init_sqlite_db():
         ("Familia Pushaina", "jose.pushaina@manaure.com", "mock-uuid-2", "Pendiente", now),
         ("Familia Epiayú", "maria.epiayu@uribia.com", "mock-uuid-1", "Pendiente", now),
     ]
-    c.executemany(
+    seed_if_empty("filter_requests",
         """
         INSERT INTO filter_requests (name, email, community_id, status, created_at)
         VALUES (?, ?, ?, ?, ?)
@@ -70,8 +73,8 @@ def init_sqlite_db():
         mock_filter_reqs
     )
 
-    # Recrear y seedear solicitudes de nuevas comunidades ("Queremos ser una comunidad")
-    c.execute("DROP TABLE IF EXISTS community_requests")
+    # Seed sample community requests only when the table is empty.
+    
     c.execute("""
         CREATE TABLE IF NOT EXISTS community_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,7 +95,7 @@ def init_sqlite_db():
         ("Comunidad Rural Las Delicias", "delicias.comunidad@gmail.com", "Magdalena", "Ciénaga", "Palmor", 
          "Ubicados en la Sierra Nevada, el agua del acueducto veredal tiene sedimentos gruesos. Somos 45 familias interesadas en adoptar la tecnología.", "Pendiente", now),
     ]
-    c.executemany(
+    seed_if_empty("community_requests",
         """
         INSERT INTO community_requests (name, email, department, municipality, corregimiento, description, status, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
